@@ -1,7 +1,8 @@
-// This function fetches a MotherDuck token for the frontend to use to connect to MotherDuck.
-// read_scaling: true fetches a new read-scaling token with a set expiration time.
-export async function fetchMotherDuckToken(read_scaling: boolean = true): Promise<string> {
-    const response = await fetch(`/api/md-token?read_scaling=${read_scaling}`)
+export async function fetchMotherDuckToken(): Promise<string> {
+    const response = await fetch('/api/md-token')
+    if (!response.ok) {
+        throw new Error(`Fetching a MotherDuck token failed with status ${response.status}`)
+    }
     const { mdToken } = await response.json()
     return mdToken
 }

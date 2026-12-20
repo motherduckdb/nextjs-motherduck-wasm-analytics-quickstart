@@ -11,8 +11,6 @@ function randomString(length = 16) {
 }
 
 
-// MOTHERDUCK: This creates a new read-scaling token for the Vercel service account that expires after ttl_s seconds. 
-// See docs: https://motherduck.com/docs/key-tasks/authenticating-and-connecting-to-motherduck/read-scaling/ 
 export default async function createReadScalingToken(ttl_s: number) {
     if (ttl_s <= 0) {
         throw new Error("TTL must be greater than 0");
@@ -26,10 +24,16 @@ export default async function createReadScalingToken(ttl_s: number) {
         body: JSON.stringify({
             name: randomString(),
             ttl: ttl_s,
-            read_only: true
+            token_type: 'read_scaling'
         })
     });
 
+    if (!response.ok) {
+        throw new Error(`Creating a read scaling token failed with status ${response.status}`);
+    }
     const data = await response.json();
+    if (data.token_type !== 'read_scaling') {
+        throw new Error(`Expected a read_scaling token but the API returned token_type ${data.token_type}`);
+    }
     return data
 };
